@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# A small status line for Claude Code that also leaves Command Center what it shows per session and account:
+#   <account dir>/session-status/<session id>.json   model, context, cost, folder, branch
+#   <account dir>/usage-limits.tsv                   time, 5-hour %, 7-day %, and when each resets
+# Claude Code runs it and passes JSON on stdin (https://code.claude.com/docs/en/statusline). It sends nothing
+# anywhere. scripts/install-statusline.ts sets it up; docs/STATUSLINE.md has the details.
+set -uo pipefail
+input=$(cat)
+home=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+IFS=$'\x1f' read -r sid model ctx cost dir five week five_at week_at < <(
+  jq -r '[.session_id, .model.display_name, .context_window.used_percentage, .cost.total_cost_usd, .workspace.current_dir,
+    .rate_limits.five_hour.used_percentage, .rate_limits.seven_day.used_percentage, .rate_limits.five_hour.resets_at, .rate_limits.seven_day.resets_at]
+    | map(if . == null then "" else tostring | gsub("[\\x00-\\x1f]"; " ") end) | join("\u001f")' <<<"$input" 2>/dev/null
+) || true
+branch=$(git -C "${dir:-.}" symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+
+line=${model:-Claude}
+[[ -n ${ctx:-} ]] && line+=" | ctx ${ctx%.*}%"
+[[ -n ${week:-} ]] && line+=" | wk ${week%.*}%"
+[[ -n ${cost:-} ]] && line+=$(printf ' | $%.2f' "$cost" 2>/dev/null || true)
+[[ -n ${dir:-} ]] && line+=" | ${dir##*/}"
+[[ -n $branch ]] && line+=" | $branch"
+printf '%s\n' "$line"
+
+# From here on nothing may show or fail: this is only for Command Center.
+{
+  umask 077
+  if [[ ${sid:-} =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$ ]]; then
+    out=$home/session-status
+    mkdir -p "$out" &&
+      jq -cn --arg id "$sid" --arg model "${model:-}" --arg ctx "${ctx:-}" --arg cost "${cost:-}" --arg cwd "${dir:-}" --arg branch "$branch" \
+        '{sessionId: $id, model: $model, ctxPct: ($ctx | tonumber? // null), cost: ($cost | tonumber? // null), cwd: $cwd,
+          branch: (if $branch == "" then null else $branch end), updatedAt: now}' >"$out/.$sid.$$.tmp" &&
+      mv -f "$out/.$sid.$$.tmp" "$out/$sid.json"
+    ((RANDOM % 64 == 0)) && find "$out" -maxdepth 1 -type f \( -name '*.json' -o -name '.*.tmp' \) -mtime +7 -delete
+  fi
+  if [[ -n ${five:-}${week:-} ]]; then
+    printf '%s\t%s\t%s\t%s\t%s\n' "$(date +%s)" "${five:--}" "${week:--}" "${five_at:--}" "${week_at:--}" >"$home/.usage-limits.$$.tmp" &&
+      mv -f "$home/.usage-limits.$$.tmp" "$home/usage-limits.tsv"
+  fi
+} >/dev/null 2>&1 || true
+exit 0

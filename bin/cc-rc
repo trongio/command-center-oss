@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Remote Control host for one repo, as the account the Command Center config assigns to it.
+# Used by systemd/claude-rc@.service: ExecStart=cc-rc <repo>
+set -euo pipefail
+repo=${1:?usage: cc-rc <repo>}
+cfg=${COMMAND_CENTER_DIR:-$HOME/.config/command-center}/config.json
+path=$(jq -r --arg r "$repo" '.repos[] | select(.name == $r) | .path' "$cfg")
+acct=$(jq -r --arg r "$repo" '.repos[] | select(.name == $r) | .account' "$cfg")
+# Where new sessions edit: the project folder itself (same-dir), or a git worktree each when the repo
+# says rcSpawn: worktree (the Worktrees switch in Settings) or CC_RC_SPAWN says so.
+spawn=$(jq -r --arg r "$repo" '.repos[] | select(.name == $r) | .rcSpawn // ""' "$cfg")
+spawn=${spawn:-${CC_RC_SPAWN:-same-dir}}
+[[ -n $path && -d $path ]] || {
+  echo "cc-rc: repo $repo not in $cfg" >&2
+  exit 2
+}
+dir=$(jq -r --arg a "$acct" '.accounts[] | select(.id == $a) | .configDir // ""' "$cfg")
+# The default account must run with CLAUDE_CONFIG_DIR unset (setting it to ~/.claude breaks its config).
+unset CLAUDE_CONFIG_DIR CLAUDECODE
+[[ -n $dir ]] && export CLAUDE_CONFIG_DIR=$dir
+cd "$path"
+# Claude asks before it edits or runs commands unless CC_RC_MODE=bypassPermissions is set for the unit.
+echo "cc-rc: $repo as $acct (${dir:-default config}), spawn $spawn"
+exec claude remote-control --no-create-session-in-dir --spawn "$spawn" --capacity "${CC_RC_CAPACITY:-6}" --name "$repo" \
+  --permission-mode "${CC_RC_MODE:-default}"

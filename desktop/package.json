@@ -1,0 +1,14 @@
+{
+  "name": "command-center-desktop",
+  "description": "Desktop window for Command Center: an Electron shell that loads the local web console",
+  "license": "Apache-2.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "bash ../bin/command-center-desktop",
+    "postinstall": "bun node_modules/electron/install.js"
+  },
+  "devDependencies": {
+    "electron": "45.3.2"
+  }
+}

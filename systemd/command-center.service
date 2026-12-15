@@ -1,0 +1,22 @@
+[Unit]
+Description=Claude Command Center (web console)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@ROOT@
+Environment=PATH=%h/.local/bin:%h/.bun/bin:/usr/local/bin:/usr/bin:/bin
+# Tells the server that systemd starts it again when it stops, so an update may restart it (docs/UPDATES.md).
+Environment=COMMAND_CENTER_SUPERVISED=1
+# bun src/server.ts takes an update that is ready, installs dependencies when bun.lock changed and
+# rebuilds web/dist when the page sources changed.
+ExecStart=/usr/bin/env bun src/server.ts
+# Stop only the server. Claude Code starts its background daemon from the first `claude` the
+# server runs, so the daemon, the main chat and every session started from the page live in
+# this unit's group; the default (kill the whole group) ended them all on every restart.
+KillMode=process
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

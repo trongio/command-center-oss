@@ -1,0 +1,22 @@
+Command Center
+Copyright 2026 trongio
+
+Licensed under the Apache License, Version 2.0.
+
+Command Center is an independent project. It is not affiliated with, endorsed by or sponsored by
+Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, used here only to say what the
+program works with.
+
+This repository contains the Gradle wrapper (android/gradlew, android/gradle/wrapper), copyright the
+Gradle authors, under the Apache License, Version 2.0.
+
+A build of the page (web/dist) or of the apps contains other people's work, installed from npm and
+Maven at build time and not part of this repository. Keep their notices when you give a build to
+someone else:
+
+  IBM Plex Sans and IBM Plex Mono, copyright IBM Corp.                 SIL Open Font License 1.1
+  Noto Sans Symbols and Noto Sans Symbols 2, copyright the Noto Project authors
+                                                                       SIL Open Font License 1.1
+  Font Awesome Free, copyright Fonticons, Inc.    icons CC BY 4.0, fonts SIL OFL 1.1, code MIT
+  React, xterm.js, Hono, Zod, qrcode-generator, Electron               MIT
+  AndroidX, the Kotlin standard library                                Apache License 2.0

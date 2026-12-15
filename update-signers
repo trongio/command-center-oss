@@ -1,0 +1,6 @@
+# Keys that may sign updates, one per line, in OpenSSH "allowed signers" form:
+#   maintainer namespaces="git" ssh-ed25519 AAAA...
+# An installed copy trusts the keys in its own copy of this file, never the ones in the update it is
+# about to take, so a new key has to arrive in a commit signed with an old one. See docs/UPDATES.md.
+maintainer namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILy1nbThkxm7DQATEg2Z82C64AGGx0lBcdPzHkkmBl9t
+maintainer namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJzvNCV2pDlj3UBepzpxXdzthVmGOFQoqf/zB71Cbi+M

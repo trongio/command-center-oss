@@ -1,0 +1,620 @@
+@import "tailwindcss";
+
+/* Dark is the default; light follows the system unless a theme is pinned in Settings. */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+@theme {
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --breakpoint-3xl: 2200px;
+  --breakpoint-4xl: 3000px;
+
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-raised: var(--c-raised);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-faint: var(--c-faint);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-signal: var(--c-signal);
+  --color-signal-ink: var(--c-signal-ink);
+  --color-signal-soft: var(--c-signal-soft);
+  --color-signal-line: var(--c-signal-line);
+  --color-work: var(--c-work);
+  --color-done: var(--c-done);
+  --color-fail: var(--c-fail);
+  --color-fail-soft: var(--c-fail-soft);
+  --color-done-soft: var(--c-done-soft);
+
+  --text-2xs: 11px;
+  --text-2xs--line-height: 14px;
+
+  --animate-beacon: beacon 2.4s ease-out infinite;
+  --animate-sheet: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade: fade-in 160ms ease-out;
+  --animate-pop: pop-in 140ms ease-out;
+  --animate-toast: toast-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-drop: drop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes beacon {
+    0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--c-signal) 60%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 10px transparent; }
+  }
+  @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop-in { from { transform: scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes drop-in { from { transform: translateY(-8px) scale(0.985); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes toast-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+
+:root {
+  --c-bg: #0b111c;
+  --c-surface: #111927;
+  --c-surface-2: #162031;
+  --c-raised: #1c283c;
+  --c-line: #212d42;
+  --c-line-strong: #2f3e58;
+  --c-fg: #e4e9f2;
+  --c-muted: #93a0b6;
+  --c-faint: #7c89a1;
+  --c-accent: #7c9bff;
+  --c-accent-ink: #0b1430;
+  --c-accent-soft: #1a2647;
+  --c-signal: #f4b43c;
+  --c-signal-ink: #221704;
+  --c-signal-soft: #1f1a10;
+  --c-signal-line: #5c4415;
+  --c-work: #4fc3e8;
+  --c-done: #4ccb8f;
+  --c-done-soft: #12281f;
+  --c-fail: #f2727a;
+  --c-fail-soft: #2c1519;
+  --term-bg: #080d16;
+  --c-scrim: rgb(3 6 12 / 0.72);
+  --chip-ink: 78%;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --c-bg: #eef1f6;
+    --c-surface: #ffffff;
+    --c-surface-2: #f4f6fa;
+    --c-raised: #e8ecf3;
+    --c-line: #dbe1ea;
+    --c-line-strong: #c4cedb;
+    --c-fg: #131d2e;
+    --c-muted: #53607a;
+    --c-faint: #5b6578;
+    --c-accent: #3d5ce0;
+    --c-accent-ink: #ffffff;
+    --c-accent-soft: #e5eafd;
+    --c-signal: #9a5f00;
+    --c-signal-ink: #ffffff;
+    --c-signal-soft: #fff5e0;
+    --c-signal-line: #e6c07a;
+    --c-work: #08739a;
+    --c-done: #117a4c;
+    --c-done-soft: #e2f5ec;
+    --c-fail: #b93340;
+    --c-fail-soft: #fde8ea;
+    --term-bg: #0b111c;
+    --c-scrim: rgb(20 28 44 / 0.38);
+    --chip-ink: 45%;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --c-bg: #eef1f6;
+  --c-surface: #ffffff;
+  --c-surface-2: #f4f6fa;
+  --c-raised: #e8ecf3;
+  --c-line: #dbe1ea;
+  --c-line-strong: #c4cedb;
+  --c-fg: #131d2e;
+  --c-muted: #53607a;
+  --c-faint: #5b6578;
+  --c-accent: #3d5ce0;
+  --c-accent-ink: #ffffff;
+  --c-accent-soft: #e5eafd;
+  --c-signal: #9a5f00;
+  --c-signal-ink: #ffffff;
+  --c-signal-soft: #fff5e0;
+  --c-signal-line: #e6c07a;
+  --c-work: #08739a;
+  --c-done: #117a4c;
+  --c-done-soft: #e2f5ec;
+  --c-fail: #b93340;
+  --c-fail-soft: #fde8ea;
+  --term-bg: #0b111c;
+  --c-scrim: rgb(20 28 44 / 0.38);
+  --chip-ink: 45%;
+  color-scheme: light;
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--c-bg);
+    color: var(--c-fg);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-line-strong) transparent;
+  }
+  body {
+    overscroll-behavior-y: none;
+    /* Safety net: nothing may scroll the page sideways on a phone. */
+    overflow-x: clip;
+  }
+  /* A desktop layout scrolls inside its panes, never the whole page: one scrollbar per pane. */
+  html:has(.app-shell),
+  html:has(.app-shell) body {
+    overflow: hidden;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--c-accent) 35%, transparent);
+  }
+  input,
+  textarea {
+    caret-color: var(--c-accent);
+  }
+  kbd {
+    font-family: var(--font-mono);
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* Form controls share one look so every sheet reads the same. */
+  .field {
+    @apply w-full rounded-lg border border-line-strong bg-surface-2 px-3 text-[15px] text-fg placeholder:text-faint;
+    min-height: 44px;
+  }
+  .field:focus {
+    @apply border-accent outline-none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--c-accent) 22%, transparent);
+  }
+  textarea.field {
+    @apply py-2.5 leading-relaxed;
+  }
+  select.field {
+    @apply appearance-none pr-9;
+    background-image: linear-gradient(45deg, transparent 50%, var(--c-muted) 50%), linear-gradient(135deg, var(--c-muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-line-strong) transparent;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Terminal panes: dark by default; light when the page is light and Settings says to match. */
+.term-colors {
+  --term-bg: #080d16;
+  --term-bar: #0d1422;
+  --term-fg: #dfe5ef;
+  --term-muted: #93a0b6;
+  --term-line: rgb(255 255 255 / 0.08);
+  --term-key: #1c283c;
+  --term-scroll: #2f3e58;
+  /* The 16 ANSI colours of the terminal theme (components/Terminal.tsx), for session previews. */
+  --ansi-0: #1b2333; --ansi-1: #f2727a; --ansi-2: #4ccb8f; --ansi-3: #f4b43c;
+  --ansi-4: #7c9bff; --ansi-5: #c58af9; --ansi-6: #4fc3e8; --ansi-7: #dfe5ef;
+  --ansi-8: #5f6c83; --ansi-9: #ff8d94; --ansi-10: #6fe0a8; --ansi-11: #ffcb66;
+  --ansi-12: #a3b8ff; --ansi-13: #d8a8ff; --ansi-14: #7dd8f2; --ansi-15: #ffffff;
+  --preview-q: #f4b43c;
+  --preview-q-bg: rgb(244 180 60 / 0.12);
+}
+.term-colors.term-light {
+  --term-bg: #fbfcfe;
+  --term-bar: #eef1f6;
+  --term-fg: #1b2333;
+  --term-muted: #53607a;
+  --term-line: #d5dce7;
+  --term-key: #e1e6ee;
+  --term-scroll: #b9c3d2;
+  --ansi-0: #1b2333; --ansi-1: #b42833; --ansi-2: #147a4a; --ansi-3: #8a5a00;
+  --ansi-4: #2f4fd1; --ansi-5: #8a3fc0; --ansi-6: #0a7396; --ansi-7: #5f6c83;
+  --ansi-8: #5f6c83; --ansi-9: #c63b46; --ansi-10: #148a56; --ansi-11: #9a6700;
+  --ansi-12: #3d5ce0; --ansi-13: #9b4dd0; --ansi-14: #0a84b0; --ansi-15: #1b2333;
+  --preview-q: #8a5300;
+  --preview-q-bg: rgb(154 95 0 / 0.1);
+}
+
+/* Session previews: a few rows of a session's terminal, drawn in the terminal's own colours. */
+.preview-well {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--term-line);
+  border-radius: 10px;
+  background: var(--term-bg);
+  color: var(--term-fg);
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  font-variant-ligatures: none;
+}
+.preview-full {
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.preview-question {
+  color: var(--preview-q);
+  font-weight: 600;
+}
+.preview-question-row {
+  margin-inline: -6px;
+  padding-inline: 6px;
+  border-radius: 5px;
+  background: var(--preview-q-bg);
+  color: var(--preview-q);
+  font-weight: 600;
+}
+.preview-question-row > span {
+  color: inherit !important;
+}
+.preview-fresh {
+  animation: preview-fresh 420ms ease-out;
+}
+@keyframes preview-fresh {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+/* Rows that open a preview on press and hold: no text selection or callout getting in the way. */
+.holdable {
+  -webkit-touch-callout: none;
+}
+@media (pointer: coarse) {
+  .holdable {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+.xterm {
+  padding: 10px 6px 8px 14px;
+  height: 100%;
+}
+/* A finger on the terminal is ours to read (components/Terminal.tsx): one scrolls, two pinch. The page under it stays put. */
+[data-term-pane] .xterm {
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+.xterm .xterm-viewport {
+  background-color: var(--term-bg) !important;
+  scrollbar-width: thin;
+  scrollbar-color: var(--term-scroll) transparent;
+}
+/* Links in terminal output: quiet until hovered. */
+.xterm .xterm-screen a,
+.xterm .xterm-link-layer {
+  cursor: pointer;
+}
+
+/* The touch key bar: key caps with a soft top light and a pressed state, like a keyboard accessory. */
+.term-key {
+  display: inline-flex;
+  height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  border: 1px solid var(--term-line);
+  background: var(--term-key);
+  color: var(--term-fg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 0 rgb(0 0 0 / 0.25);
+  transition: transform 80ms ease-out, background-color 80ms ease-out;
+  touch-action: manipulation;
+}
+.term-light .term-key {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 0 rgb(27 35 51 / 0.12);
+}
+.term-key:active {
+  transform: translateY(1px);
+  background: var(--term-line);
+}
+/* The key bar moves sideways: the side with more keys fades out under a small arrow. */
+.key-fade-right {
+  mask-image: linear-gradient(to left, transparent 0, black 30px);
+}
+.key-fade-left {
+  mask-image: linear-gradient(to right, transparent 0, black 30px);
+}
+.key-fade-both {
+  mask-image: linear-gradient(to right, transparent 0, black 30px, black calc(100% - 30px), transparent 100%);
+}
+.term-key-go {
+  color: var(--ansi-2);
+}
+.term-key-stop {
+  color: var(--ansi-1);
+}
+
+/* Docked terminals: the one with the keyboard is lit, the others step back a little. */
+.term-tile {
+  transition: border-color 140ms ease-out, box-shadow 140ms ease-out;
+}
+.term-tile[data-focused],
+.term-tile:has([data-focused]) {
+  border-color: var(--tile-accent, var(--c-accent));
+  box-shadow: 0 0 0 2px var(--tile-accent, var(--c-accent)), 0 16px 40px -18px rgb(0 0 0 / 0.5);
+}
+.term-tile:not([data-focused]):not(:has([data-focused])) .term-bar {
+  opacity: 0.86;
+}
+/* The big-screen overview is read from across a room: its small print is a step larger than on the page. */
+.wall .text-xs,
+.wall [class*="text-[11"],
+.wall [class*="text-[12"] {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.wall [class*="text-[10"] {
+  font-size: 12px;
+}
+.wall .text-sm,
+.wall [class*="text-[13"] {
+  font-size: 14.5px;
+}
+.wall .preview-well {
+  font-size: 13px;
+}
+/* At night it is the dark theme, dimmer, whatever theme the page has: a light page turned down is only grey. */
+.wall-dim {
+  --c-bg: #0b111c;
+  --c-surface: #111927;
+  --c-surface-2: #162031;
+  --c-raised: #1c283c;
+  --c-line: #212d42;
+  --c-line-strong: #2f3e58;
+  --c-fg: #e4e9f2;
+  --c-muted: #93a0b6;
+  --c-faint: #7c89a1;
+  --c-accent: #7c9bff;
+  --c-accent-ink: #0b1430;
+  --c-accent-soft: #1a2647;
+  --c-signal: #f4b43c;
+  --c-signal-ink: #221704;
+  --c-signal-soft: #1f1a10;
+  --c-signal-line: #5c4415;
+  --c-work: #4fc3e8;
+  --c-done: #4ccb8f;
+  --c-done-soft: #12281f;
+  --c-fail: #f2727a;
+  --c-fail-soft: #2c1519;
+  --chip-ink: 78%;
+  /* The theme's colour names are worked out where they are declared, so they are declared again here. */
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-raised: var(--c-raised);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-faint: var(--c-faint);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-signal: var(--c-signal);
+  --color-signal-ink: var(--c-signal-ink);
+  --color-signal-soft: var(--c-signal-soft);
+  --color-signal-line: var(--c-signal-line);
+  --color-work: var(--c-work);
+  --color-done: var(--c-done);
+  --color-fail: var(--c-fail);
+  --color-fail-soft: var(--c-fail-soft);
+  --color-done-soft: var(--c-done-soft);
+  color-scheme: dark;
+  filter: brightness(0.7);
+}
+
+/* A tile made large covers the grid. */
+.term-zoomed {
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6);
+}
+/* Where a dragged tile would land. */
+.tile-drop {
+  outline: 2px dashed var(--c-accent);
+  outline-offset: -2px;
+}
+/* One ring when a session starts waiting for you. */
+.tile-pulse {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: tile-pulse 1400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes tile-pulse {
+  0% { box-shadow: inset 0 0 0 3px var(--c-signal), inset 0 0 60px 0 color-mix(in oklab, var(--c-signal) 30%, transparent); }
+  100% { box-shadow: inset 0 0 0 3px transparent, inset 0 0 60px 0 transparent; }
+}
+
+/* A project's colour at the foot of its terminal, where the input line is: a line and a soft rise. */
+.term-glow {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 96px;
+  z-index: 3;
+  pointer-events: none;
+  border-bottom: 2px solid var(--term-edge);
+  background: linear-gradient(to top, color-mix(in srgb, var(--term-edge) 9%, transparent), transparent);
+}
+.term-glow-strong {
+  height: 128px;
+  background: linear-gradient(to top, color-mix(in srgb, var(--term-edge) 16%, transparent), transparent);
+}
+
+/* The block under the pointer, and its actions. */
+.smart-outline {
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--ansi-4) 55%, transparent);
+  background: color-mix(in srgb, var(--ansi-4) 7%, transparent);
+}
+.smart-outline-inline {
+  border-width: 0 0 2px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ansi-4) 14%, transparent);
+}
+.smart-bar {
+  box-shadow: 0 8px 22px -8px rgb(0 0 0 / 0.55);
+}
+
+/* A project's logo sits on a light plate so dark marks stay visible on the dark ground. */
+.repo-logo {
+  background: #f4f6fa;
+}
+:root[data-theme="light"] .repo-logo {
+  background: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Screen readers and keyboards first: a link that appears on the first Tab and jumps past the navigation. */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 10px;
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+  padding: 10px 16px;
+  font-weight: 600;
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/*
+ * A row whose name is its button: the button's hit area is stretched over the whole row, so the
+ * row opens on a click anywhere while the menu beside it stays a sibling (never a button in a
+ * button). The row needs `position: relative`; other controls in it sit above with `z-index: 1`.
+ */
+.stretched::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.stretched:focus-visible {
+  outline: none;
+}
+.stretched:focus-visible::after {
+  outline: 2px solid var(--c-accent);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+
+/* A line through an icon: the bell while alerts are muted. The gap beside the line is the ground it sits on. */
+.icon-strike {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  box-shadow: 0 2px 0 var(--c-bg);
+  transform: translate(-50%, -50%) rotate(-45deg);
+  pointer-events: none;
+}
+
+/* The chosen option of a segmented control: tinted and ringed, so it reads in the light theme too. */
+.seg-on {
+  background: var(--c-accent-soft);
+  color: var(--c-fg);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--c-accent) 75%, transparent);
+}
+
+/* Touch screens: every control is at least 44px, whatever size it has for a mouse. */
+@media (pointer: coarse) {
+  :where(button, [role="button"], select):not(.stretched) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* Text fields, and links drawn as buttons (the page's rem is 15px, so min-h-11 alone is 41px). */
+  :where(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea, a[class*="min-h-"]) {
+    min-height: 44px;
+  }
+  :where(a[class*="min-w-11"]) {
+    min-width: 44px;
+  }
+}
+
+/* Toasts: on a phone just above what is pinned to the foot of the screen (--toast-lift, measured in overlay.tsx);
+   on a wide screen in the bottom right corner. Never over a header or a toolbar. */
+.toasts {
+  bottom: calc(max(var(--toast-lift, 0px), env(safe-area-inset-bottom)) + 10px);
+}
+@media (min-width: 1024px) {
+  .toasts {
+    bottom: 20px;
+  }
+}
+
+/* While the phone keyboard is up (a text field or a terminal has it), the tab bar steps aside. */
+@media (pointer: coarse) {
+  :root[data-typing] .bottom-tabs {
+    display: none;
+  }
+  :root[data-typing] .phone-chat {
+    padding-bottom: 0;
+  }
+}

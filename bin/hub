@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Hub: cross-project task queue on a GitHub Project, with non-code issues in one repo.
+# Reads "hub": {"owner","project","repo"} from ~/.config/command-center/config.json (or HUB_* env).
+#   hub ls [product]            open items, most urgent first
+#   hub next [product]          agent-ready items
+#   hub add "title" [product]   new issue in the hub repo, status Inbox
+#   hub open                    open the board in the browser
+set -euo pipefail
+cfg=${COMMAND_CENTER_DIR:-$HOME/.config/command-center}/config.json
+OWNER=${HUB_OWNER:-$(jq -r '.hub.owner // empty' "$cfg" 2>/dev/null)}
+NUM=${HUB_PROJECT:-$(jq -r '.hub.project // empty' "$cfg" 2>/dev/null)}
+REPO=${HUB_REPO:-$(jq -r '.hub.repo // empty' "$cfg" 2>/dev/null)}
+[[ -n $OWNER && -n $NUM && -n $REPO ]] || {
+  echo "hub: set \"hub\" in $cfg or HUB_OWNER/HUB_PROJECT/HUB_REPO" >&2
+  exit 2
+}
+items() { gh project item-list "$NUM" --owner "$OWNER" --format json --limit 500; }
+order='{"Owner-review":0,"Agent-ready":1,"In progress":2,"Inbox":3,"Todo":4,"Verifying":5}'
+fmt() { jq -r --argjson o "$order" --arg p "${1:-}" --arg only "${2:-}" '
+  [.items[] | select((.status // "") | test("Done|Won.t do") | not)
+   | select($p == "" or (.product // "") == $p) | select($only == "" or .status == $only)]
+  | sort_by(($o[.status] // 9), (.priority // "P9"))
+  | .[] | "\(.status // "-")\t\(.priority // "-")\t\(.product // "-")\t\(.title)\t\(.content.url // "")"' | column -t -s $'\t'; }
+case ${1:-ls} in
+  ls) items | fmt "${2:-}" ;;
+  next) items | fmt "${2:-}" "Agent-ready" ;;
+  add)
+    title=${2:?usage: hub add "title" [product]}
+    product=${3:-}
+    url=$(gh issue create -R "$REPO" --title "$title" --body "Filed with hub add.")
+    id=$(gh project item-add "$NUM" --owner "$OWNER" --url "$url" --format json | jq -r .id)
+    pid=$(gh project view "$NUM" --owner "$OWNER" --format json | jq -r .id)
+    fields=$(gh project field-list "$NUM" --owner "$OWNER" --format json)
+    setopt() {
+      local f o
+      f=$(jq -r --arg n "$1" '.fields[]|select(.name==$n)|.id' <<<"$fields")
+      o=$(jq -r --arg n "$1" --arg v "$2" '.fields[]|select(.name==$n)|.options[]?|select(.name==$v)|.id' <<<"$fields")
+      [[ -n $o ]] && gh project item-edit --project-id "$pid" --id "$id" --field-id "$f" --single-select-option-id "$o" >/dev/null
+    }
+    setopt Status Inbox
+    [[ -n $product ]] && setopt Product "$product"
+    echo "$url"
+    ;;
+  open) xdg-open "https://github.com/users/$OWNER/projects/$NUM" >/dev/null 2>&1 & ;;
+  *)
+    sed -n '2,7p' "$0"
+    exit 1
+    ;;
+esac
