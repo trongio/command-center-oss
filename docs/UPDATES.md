@@ -78,9 +78,10 @@ Before publishing:
 
 Until 1 and 3 are done the updater contacts nothing and Settings says it is not set up.
 
-Every push to `main` ships. Its newest commit has to be signed with that key, so merge on your machine
-(`git merge --no-ff`, which makes a signed merge commit) and push; GitHub's merge button signs with
-GitHub's key, which installs refuse. Forgetting is harmless: installs say "not signed" and wait.
+Every push to `main` ships. Its newest commit has to be signed with that key, so merge on your machine:
+`make release BRANCH=name` (or `PR=12`) shows what changed, runs the checks, makes one signed commit of it, makes
+sure installs will accept the signature, and pushes. GitHub's merge button signs with GitHub's
+key, which installs refuse. Forgetting is harmless: installs say "not signed" and wait.
 
 Sign only what may run on everybody's computer. Installs check the signature, not the branch: somebody who
 can push but not sign could point `main` at any signed commit that follows the installed one, also one you
