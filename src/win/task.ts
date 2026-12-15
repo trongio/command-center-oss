@@ -1,5 +1,5 @@
 // The scheduled task that starts Command Center when the owner signs in to Windows, and the program line in it.
-import { system32 } from "../platform";
+import { powershellCommand, powershellEnv, system32 } from "../platform";
 
 /** Task names are shared by all users of a computer, so it carries the last part of the owner's SID. */
 export const taskName = (sid: string) => `Command Center ${sid.split("-").at(-1)}`;
@@ -11,6 +11,16 @@ const xml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
  * have what they need. Paths are quoted; a path cannot hold a quote on Windows.
  */
 export const programLine = (bun: string, script: string, config?: string) => ({ exe: system32("conhost.exe"), args: `--headless "${bun}" "${script}"${config ? ` "${config}"` : ""}` });
+
+/**
+ * Starts a program line now, the way the task does. conhost --headless takes its standard handles as the pipes of a
+ * pseudo console, so started from Bun (which always gives it handles, if only NUL) it reads the end at once and quits
+ * without running anything. Start-Process gives it none. The line goes in through the environment, never into the script.
+ */
+export const startHidden = (l: { exe: string; args: string }, cwd: string) => ({
+  argv: powershellCommand("Start-Process -FilePath $env:CC_START_EXE -ArgumentList $env:CC_START_ARGS -WorkingDirectory $env:CC_START_CWD -WindowStyle Hidden"),
+  env: { ...powershellEnv(), CC_START_EXE: l.exe, CC_START_ARGS: l.args, CC_START_CWD: cwd },
+});
 
 /** Only for this user, with normal rights, when they sign in; never ended for running long or on battery. A second start is
  * allowed, because the supervisor itself lets only one run: something it once started may keep the first one "running". */
