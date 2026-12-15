@@ -14,7 +14,7 @@ import { HOME, WIN, system32 } from "../src/platform";
 import { readState, writeState } from "../src/update-core";
 import { elevated, mySid } from "../src/win/acl";
 import { ask, logDir, readStatus, runDir, tail } from "../src/win/control";
-import { RUN_VALUE, programLine, taskName, taskXml } from "../src/win/task";
+import { RUN_VALUE, programLine, startHidden, taskName, taskXml } from "../src/win/task";
 import { untouched } from "../src/win/untouched";
 
 const ROOT = join(import.meta.dir, "..");
@@ -52,7 +52,8 @@ async function start() {
   if (readStatus()) return;
   if (hasTask() && sh([system32("schtasks.exe"), "/Run", "/TN", TASK]).ok) for (let i = 0; i < 30; i++) if (readStatus()) return; else await Bun.sleep(500);
   if (readStatus()) return;
-  Bun.spawn([line.exe, "--headless", process.execPath, START, ...(conf ? [conf] : [])], { cwd: ROOT, stdin: "ignore", stdout: "ignore", stderr: "ignore", detached: true, windowsHide: true }).unref();
+  const go = startHidden(line, ROOT);
+  Bun.spawnSync(go.argv, { env: go.env, stdin: "ignore", stdout: "ignore", stderr: "ignore", windowsHide: true, timeout: 30_000 });
 }
 
 async function stop() {

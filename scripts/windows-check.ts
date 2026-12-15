@@ -12,7 +12,7 @@ import { slugOf } from "../src/folders";
 import { HOME, WIN, command, endPty, plainEnv, powershellEnv, powershellExe, shellCommand, system32, windowsExe, withLocalBin } from "../src/platform";
 import { elevated, lockDown, mySid } from "../src/win/acl";
 import { processTable } from "../src/win/procs";
-import { programLine, taskXml } from "../src/win/task";
+import { programLine, startHidden, taskXml } from "../src/win/task";
 import { deadEnds, git } from "../src/update-core";
 
 type Named = { user: string; host: string; home: string; domain?: string };
@@ -178,7 +178,8 @@ async function basics(top: string) {
     const mark = join(dir, "headless.txt");
     const l = programLine(process.execPath, join(dir, "mark.ts"));
     writeFileSync(join(dir, "mark.ts"), `await Bun.write(${JSON.stringify(mark)}, "ok")`);
-    Bun.spawn([l.exe, "--headless", process.execPath, join(dir, "mark.ts")], { stdin: "ignore", stdout: "ignore", stderr: "ignore", detached: true, windowsHide: true }).unref();
+    const go = startHidden(l, dir);
+    Bun.spawnSync(go.argv, { env: go.env, stdin: "ignore", stdout: "ignore", stderr: "ignore", windowsHide: true, timeout: 30_000 });
     for (let i = 0; i < 100 && !existsSync(mark); i++) await Bun.sleep(100);
     must(existsSync(mark), "conhost --headless did not run it");
     return "conhost --headless runs it";

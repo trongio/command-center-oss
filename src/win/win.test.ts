@@ -8,7 +8,7 @@ import { sddlProblem, sidIn } from "./acl";
 import { ask, readStatus, takeAsks, writeStatus } from "./control";
 import { ME, parseTable, splitCommandLine } from "./procs";
 import { type Child, type World, hostCommand, hostEnv, launch, pause, supervisor } from "./supervisor";
-import { oursOnWindows, programLine, statuslineCommand, taskName, taskXml } from "./task";
+import { oursOnWindows, programLine, startHidden, statuslineCommand, taskName, taskXml } from "./task";
 import { untouched } from "./untouched";
 import { branchOf, statusline } from "../../scripts/statusline";
 import { scrub } from "../../scripts/windows-check";
@@ -216,6 +216,17 @@ test("the scheduled task: this user, normal rights, no time limit, nothing left 
   expect(programLine("C:\\bun.exe", "C:\\start.ts", "C:\\my conf").args).toBe('--headless "C:\\bun.exe" "C:\\start.ts" "C:\\my conf"');
   expect(taskName(SID)).toBe("Command Center 1001");
   expect(l.args).toBe('--headless "C:\\Users\\A & B\\bun.exe" "C:\\x\\supervisor.ts"');
+});
+
+test("starting now goes through Start-Process, with the line in the environment and not in the script", () => {
+  const l = programLine("C:\\Users\\A & B'; x\\bun.exe", "C:\\x\\start.ts");
+  const go = startHidden(l, "C:\\cc");
+  const script = Buffer.from(go.argv.at(-1)!, "base64").toString("utf16le");
+  expect(script).toContain("Start-Process");
+  expect(script).not.toContain("bun.exe");
+  expect(go.env.CC_START_EXE).toBe(l.exe);
+  expect(go.env.CC_START_ARGS).toBe(l.args);
+  expect(go.env.CC_START_CWD).toBe("C:\\cc");
 });
 
 test("the status line command means the same in Git Bash and PowerShell, or there is none", () => {
